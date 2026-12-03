@@ -28,6 +28,13 @@ php flarum migrate
 php flarum cache:clear
 ```
 
+## Flarum Rewind Integration
+
+When `huseyinfiliz/rewind` is enabled, this extension automatically registers two metrics from `top_posters_history` for custom Blade templates:
+
+- **User metric (`$metrics['top_posters']`)**: `count`, `best_rank`, `first_place_count`, `total_posts_in_top`, and `months` (`month`, `date_month`, `rank`, `post_count`).
+- **Community metric (`$metrics['monthly_top_posters']`)**: `recorded_months`, `months` (each month with all ranked `users`: `rank`, `user_id`, `username`, `post_count`), and `users` (all users ranked by `appearances` and `first_place_count`).
+
 ## Links
 
 - [Packagist](https://packagist.org/packages/afrux/top-posters-widget)

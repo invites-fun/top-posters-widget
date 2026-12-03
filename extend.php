@@ -63,4 +63,25 @@ return [
                 ->timezone($timezone)
                 ->description('Calculate top posters for the current month and save to database.');
         }),
+
+    (new Extend\Conditional())
+        ->whenExtensionEnabled('huseyinfiliz-rewind', function () {
+            if (! class_exists(\HuseyinFiliz\Rewind\Extend\Rewind::class)) {
+                return [];
+            }
+
+            return [
+                (new \HuseyinFiliz\Rewind\Extend\Rewind())
+                    ->userMetric(Rewind\TopPosterAppearances::class)
+                    ->communityMetric(Rewind\MonthlyTopPosters::class)
+                    ->templateVariable("\$metrics['top_posters']['count']", 'Months user placed in Top Posters')
+                    ->templateVariable("\$metrics['top_posters']['best_rank']", 'Best monthly Top Poster rank (1-5)')
+                    ->templateVariable("\$metrics['top_posters']['first_place_count']", 'Months ranked #1 Top Poster')
+                    ->templateVariable("\$metrics['top_posters']['total_posts_in_top']", 'Total posts across Top Poster months')
+                    ->templateVariable("\$metrics['top_posters']['months']", 'User monthly Top Poster placements')
+                    ->templateVariable("\$metrics['monthly_top_posters']['recorded_months']", 'Number of months recorded in year')
+                    ->templateVariable("\$metrics['monthly_top_posters']['months']", 'All Top Posters grouped by month')
+                    ->templateVariable("\$metrics['monthly_top_posters']['users']", 'All Top Poster users ranked by appearances'),
+            ];
+        }),
 ];
