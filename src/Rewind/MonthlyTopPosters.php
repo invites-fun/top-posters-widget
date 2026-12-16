@@ -62,6 +62,7 @@ class MonthlyTopPosters implements CommunityMetric
                 'rank' => $entry['rank'],
                 'user_id' => $userId,
                 'username' => $entry['username'],
+                'display_name' => $entry['display_name'],
                 'post_count' => $entry['post_count'],
             ];
 
@@ -69,6 +70,7 @@ class MonthlyTopPosters implements CommunityMetric
                 $byUser[$userId] = [
                     'user_id' => $userId,
                     'username' => $entry['username'],
+                    'display_name' => $entry['display_name'],
                     'appearances' => 0,
                     'first_place_count' => 0,
                     'best_rank' => $entry['rank'],

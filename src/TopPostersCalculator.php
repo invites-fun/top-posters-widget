@@ -38,10 +38,14 @@ class TopPostersCalculator
     {
         $excludeGroups = array_map('intval', json_decode($this->settings->get('afrux-top-posters-widget.excludeGroups', '[]'), true));
         $excludePrivate = (bool) $this->settings->get('afrux-top-posters-widget.excludePrivatePosts', true);
-        $timezone = $this->settings->get('afrux-top-posters-widget.timezone', 'UTC');
+        $timezone = trim((string) $this->settings->get('afrux-top-posters-widget.timezone', 'UTC'));
+        if ($timezone === '' || ! in_array($timezone, \DateTimeZone::listIdentifiers(), true)) {
+            $timezone = 'UTC';
+        }
 
-        $thirtyDaysAgo = Carbon::now($timezone)->subDays(30);
-        $currentMonthKey = Carbon::now($timezone)->format('Y-m');
+        $now = Carbon::now($timezone);
+        $thirtyDaysAgo = $now->copy()->subDays(30)->utc();
+        $currentMonthKey = $now->format('Y-m');
 
         $counts = CommentPost::query()
             ->selectRaw('user_id, count(id) as count')

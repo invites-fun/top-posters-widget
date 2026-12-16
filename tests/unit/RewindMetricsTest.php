@@ -75,9 +75,9 @@ class RewindMetricsTest extends TestCase
         $aggregator = new TopPosterHistoryAggregator(Mockery::mock(ConnectionInterface::class));
 
         $ranked = $aggregator->rankRows([
-            (object) ['user_id' => 10, 'username' => 'alice', 'date_month' => '2025-01', 'post_count' => 80],
+            (object) ['user_id' => 10, 'username' => 'alice', 'display_name' => 'Alice A.', 'date_month' => '2025-01', 'post_count' => 80],
             (object) ['user_id' => 20, 'username' => 'bob', 'date_month' => '2025-01', 'post_count' => 60],
-            (object) ['user_id' => 10, 'username' => 'alice', 'date_month' => '2025-02', 'post_count' => 70],
+            (object) ['user_id' => 10, 'username' => 'alice', 'display_name' => 'Alice A.', 'date_month' => '2025-02', 'post_count' => 70],
             (object) ['user_id' => 30, 'username' => 'carol', 'date_month' => '2025-03', 'post_count' => 90],
             (object) ['user_id' => 20, 'username' => 'bob', 'date_month' => '2025-03', 'post_count' => 50],
         ]);
@@ -97,31 +97,51 @@ class RewindMetricsTest extends TestCase
                 'month' => 1,
                 'date_month' => '2025-01',
                 'users' => [
-                    ['rank' => 1, 'user_id' => 10, 'username' => 'alice', 'post_count' => 80],
-                    ['rank' => 2, 'user_id' => 20, 'username' => 'bob', 'post_count' => 60],
+                    ['rank' => 1, 'user_id' => 10, 'username' => 'alice', 'display_name' => 'Alice A.', 'post_count' => 80],
+                    ['rank' => 2, 'user_id' => 20, 'username' => 'bob', 'display_name' => 'bob', 'post_count' => 60],
                 ],
             ],
             [
                 'month' => 2,
                 'date_month' => '2025-02',
                 'users' => [
-                    ['rank' => 1, 'user_id' => 10, 'username' => 'alice', 'post_count' => 70],
+                    ['rank' => 1, 'user_id' => 10, 'username' => 'alice', 'display_name' => 'Alice A.', 'post_count' => 70],
                 ],
             ],
             [
                 'month' => 3,
                 'date_month' => '2025-03',
                 'users' => [
-                    ['rank' => 1, 'user_id' => 30, 'username' => 'carol', 'post_count' => 90],
-                    ['rank' => 2, 'user_id' => 20, 'username' => 'bob', 'post_count' => 50],
+                    ['rank' => 1, 'user_id' => 30, 'username' => 'carol', 'display_name' => 'carol', 'post_count' => 90],
+                    ['rank' => 2, 'user_id' => 20, 'username' => 'bob', 'display_name' => 'bob', 'post_count' => 50],
                 ],
             ],
         ], $result['months']);
 
         $this->assertSame([
-            ['user_id' => 10, 'username' => 'alice', 'appearances' => 2, 'first_place_count' => 2, 'best_rank' => 1, 'total_posts' => 150],
-            ['user_id' => 20, 'username' => 'bob', 'appearances' => 2, 'first_place_count' => 0, 'best_rank' => 2, 'total_posts' => 110],
-            ['user_id' => 30, 'username' => 'carol', 'appearances' => 1, 'first_place_count' => 1, 'best_rank' => 1, 'total_posts' => 90],
+            ['user_id' => 10, 'username' => 'alice', 'display_name' => 'Alice A.', 'appearances' => 2, 'first_place_count' => 2, 'best_rank' => 1, 'total_posts' => 150],
+            ['user_id' => 20, 'username' => 'bob', 'display_name' => 'bob', 'appearances' => 2, 'first_place_count' => 0, 'best_rank' => 2, 'total_posts' => 110],
+            ['user_id' => 30, 'username' => 'carol', 'display_name' => 'carol', 'appearances' => 1, 'first_place_count' => 1, 'best_rank' => 1, 'total_posts' => 90],
         ], $result['users']);
+    }
+
+    /** @test */
+    public function caps_monthly_entries_at_five_per_month()
+    {
+        $aggregator = new TopPosterHistoryAggregator(Mockery::mock(ConnectionInterface::class));
+
+        $ranked = $aggregator->rankRows([
+            (object) ['user_id' => 1, 'username' => 'u1', 'date_month' => '2025-04', 'post_count' => 60],
+            (object) ['user_id' => 2, 'username' => 'u2', 'date_month' => '2025-04', 'post_count' => 50],
+            (object) ['user_id' => 3, 'username' => 'u3', 'date_month' => '2025-04', 'post_count' => 40],
+            (object) ['user_id' => 4, 'username' => 'u4', 'date_month' => '2025-04', 'post_count' => 30],
+            (object) ['user_id' => 5, 'username' => 'u5', 'date_month' => '2025-04', 'post_count' => 20],
+            (object) ['user_id' => 6, 'username' => 'u6', 'date_month' => '2025-04', 'post_count' => 10],
+            (object) ['user_id' => 7, 'username' => 'u7', 'date_month' => '2025-05', 'post_count' => 25],
+        ]);
+
+        $this->assertCount(6, $ranked);
+        $this->assertSame([1, 2, 3, 4, 5, 7], array_column($ranked, 'user_id'));
+        $this->assertSame([1, 2, 3, 4, 5, 1], array_column($ranked, 'rank'));
     }
 }

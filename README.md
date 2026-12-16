@@ -33,7 +33,8 @@ php flarum cache:clear
 When `huseyinfiliz/rewind` is enabled, this extension automatically registers two metrics from `top_posters_history` for custom Blade templates:
 
 - **User metric (`$metrics['top_posters']`)**: `count`, `best_rank`, `first_place_count`, `total_posts_in_top`, and `months` (`month`, `date_month`, `rank`, `post_count`).
-- **Community metric (`$metrics['monthly_top_posters']`)**: `recorded_months`, `months` (each month with all ranked `users`: `rank`, `user_id`, `username`, `post_count`), and `users` (all users ranked by `appearances` and `first_place_count`).
+- **Community metric (`$metrics['monthly_top_posters']`)**: `recorded_months`, `months` (each month with up to 5 ranked `users`: `rank`, `user_id`, `username`, `display_name`, `post_count`), and `users` (all users ranked by `appearances` and `first_place_count`).
+- **Timezone note**: `afrux-top-posters-widget.timezone` controls the `YYYY-MM` bucket written to `top_posters_history`; set it to match `huseyinfiliz-rewind.timezone` in admin if you want both extensions using the same timezone.
 
 ## Links
 
